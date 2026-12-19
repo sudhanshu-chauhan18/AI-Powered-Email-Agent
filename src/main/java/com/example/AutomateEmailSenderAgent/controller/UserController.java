@@ -1,12 +1,10 @@
 package com.example.AutomateEmailSenderAgent.controller;
 
 import com.example.AutomateEmailSenderAgent.dto.*;
-import com.example.AutomateEmailSenderAgent.model.Conversation;
 import com.example.AutomateEmailSenderAgent.service.AiEmailWriterService;
 import com.example.AutomateEmailSenderAgent.service.ConversationService;
-import com.example.AutomateEmailSenderAgent.service.EmailSenderService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.SpringVersion;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,9 +15,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final EmailSenderService emailSenderService;
     private final ConversationService conversationService;
     private final AiEmailWriterService aiEmailWriterService;
+
+    @Value("${spring.mail.username:}")
+    private String ownerEmail;
+
+    @Value("${app.owner-name:Sudhanshu}")
+    private String ownerName;
 
     @PostMapping("/send")
     public ResponseEntity<String> sendEmail(@RequestBody SendEmailRequest request) {
@@ -28,8 +31,7 @@ public class UserController {
                 request.getSubject(),
                 request.getBody(),
                 request.getThreadId());
-        return ResponseEntity.ok(
-                "Email Sent Successfully");
+        return ResponseEntity.ok("Email Sent Successfully");
     }
 
     @GetMapping("/conversations/{email}")
@@ -47,10 +49,8 @@ public class UserController {
         return aiEmailWriterService.generateEmail(request.getPrompt());
     }
 
-    // generate the mail
     @PostMapping("/generate-save")
     public GenerateEmailResponse generateAndSave(@RequestBody GenerateAndSaveRequest request) {
-
         GenerateEmailResponse draft = aiEmailWriterService.generateEmail(request.getPrompt());
         conversationService.saveDraft(
                 request.getEmail(),
@@ -60,7 +60,6 @@ public class UserController {
         return draft;
     }
 
-    // Save a custom email draft | custom changes
     @PostMapping("/draft/save-custom")
     public ResponseEntity<String> saveCustomDraft(@RequestBody SendEmailRequest request) {
         conversationService.saveDraft(
@@ -71,19 +70,16 @@ public class UserController {
         return ResponseEntity.ok("Draft Saved Successfully");
     }
 
-    // Get All the draft of email
     @GetMapping("/drafts")
     public List<ConversationResponse> getDrafts() {
         return conversationService.getDrafts();
     }
 
-    // send the draft email.
     @PostMapping("/draft/send")
     public ConversationResponse sendDraft(@RequestBody SendDraftRequest request) {
         return conversationService.sendDraft(request.getConversationId());
     }
 
-    // delete the draft email.
     @DeleteMapping("/draft/{id}")
     public ResponseEntity<String> deleteDraft(@PathVariable Integer id) {
         conversationService.deleteDraft(id);
@@ -95,23 +91,28 @@ public class UserController {
         return conversationService.getSentEmails();
     }
 
-    // Generate the reply of email
     @PostMapping("/generate-reply")
     public GenerateReplyResponse generateReply(@RequestBody GenerateReplyRequest request) {
+        List<ConversationResponse> threadMessages = conversationService.findThread(request.getThreadId());
+        String customerEmail = threadMessages.isEmpty() ? "" : threadMessages.get(0).getEmail();
+
         String context = conversationService.buildConversationContext(
-                request.getThreadId());
+                request.getThreadId(),
+                ownerName,
+                ownerEmail);
 
         return aiEmailWriterService.generateReply(
                 request.getThreadId(),
+                ownerName,
+                ownerEmail,
+                customerEmail,
                 context);
     }
 
-    // Refine the existing email draft.
     @PostMapping("/draft/refine")
     public ConversationResponse refineDraft(@RequestBody RefineDraftRequest request) {
         return conversationService.refineDraft(
                 request.getDraftId(),
                 request.getInstructions());
     }
-
 }

@@ -34,5 +34,4 @@ public class Conversation {
 
     @CurrentTimestamp
     private LocalDateTime timestamp;
-
 }
