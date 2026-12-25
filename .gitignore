@@ -34,3 +34,6 @@ build/
 
 # Ignore application configuration (contains credentials)
 src/main/resources/application.properties
+
+# Ignore local demo video file
+demo-video.mp4
