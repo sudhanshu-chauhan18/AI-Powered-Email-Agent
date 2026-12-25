@@ -6,9 +6,9 @@ An intelligent, full-stack email automation assistant built with **Spring Boot**
 
 ## 🎬 Demo Video
 
-<video src="./demo-video.mp4" controls muted playsinline width="100%"></video>
+[![AI-Powered Email Agent Demo](./demo.gif)](./demo-video.mp4)
 
-> 📺 **[Watch Demo Video (`demo-video.mp4`)](./demo-video.mp4)** — End-to-end walkthrough of the live Dashboard, Quick Compose, AI Email Generator, Drafts Manager & AI Refinement, Thread Inspector, Sent Mail History, and Swagger UI.
+> 📺 **[Watch Full HD Demo Video (`demo-video.mp4`)](./demo-video.mp4)** — End-to-end walkthrough of the live Dashboard, Quick Compose, AI Email Generator, Drafts Manager & AI Refinement, Thread Inspector, Sent Mail History, and Swagger UI.
 
 ---
 
